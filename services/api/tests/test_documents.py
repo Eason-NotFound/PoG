@@ -75,6 +75,27 @@ def test_valid_pdf_png_jpeg_upload_hash_and_private_permissions(
     assert denied.status_code == 403
 
 
+def test_download_rejects_evidence_that_no_longer_matches_its_digest(
+    client, created_procurement, settings
+):
+    token, _, procurement = created_procurement
+    data = valid_pdf()
+    uploaded = upload(
+        client, token, procurement["procurement"]["id"],
+        "original-version", data, "invoice.pdf", "application/pdf",
+    )
+    assert uploaded.status_code == 202
+    document = uploaded.json()["document"]
+    url = f"/v2/documents/{document['id']}/content"
+    assert client.get(url, headers=auth(token)).content == data
+
+    stored, = settings.storage_root.rglob("*.bin")
+    stored.write_bytes(data[:-1] + b"x")
+    response = client.get(url, headers=auth(token))
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "document_integrity_failed"
+
+
 def test_truncated_and_magic_only_files_are_rejected_and_cleaned(
     client, created_procurement, settings
 ):

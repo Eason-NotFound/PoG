@@ -4,7 +4,7 @@
 
 PoG is a student-built donation transparency prototype from the **HacKU 2026 FinTech track**. It follows a project from restricted donations to procurement, delivery confirmation and settlement. AI-assisted document review is designed to surface discrepancies for an authorized reviewer. Smart contracts enforce the conditions for releasing project funds.
 
-[View the no-login demo walkthrough](docs/DEMO_WALKTHROUGH.md) · [Run the demo locally](demos/streamlit/README.md#run-from-the-repository-root) · [Explore the technical overview](docs/PROJECT_OVERVIEW.md)
+[Run the integrated local demo](docs/LOCAL_DEMO.md) · [View the no-login walkthrough](docs/DEMO_WALKTHROUGH.md) · [Explore the architecture](docs/PROJECT_OVERVIEW.md)
 
 ![PoG approval desk with a scripted finding that 8 of 10 items were reported received, while receipt confirmation and human release authorization are pending.](docs/images/approval-desk.png)
 
@@ -27,12 +27,12 @@ A fictional project has **HK$5,000 equivalent in test units** and an invoice for
 
 The showcase switches between fictional snapshots. It uses scripted findings and makes no model calls or transfers. It runs on its own, with no wallet, database or blockchain required. [Demo screenshots and walkthrough](docs/DEMO_WALKTHROUGH.md)
 
-## How the proposed workflow works
+## How the integrated local demo works
 
 1. **Fund a project.** The Foundation creates the project. Donors use MockHKD test tokens to fund its escrow. An authorized procurement approval can reserve a budget while the money remains locked.
-2. **Check the evidence.** A document review can flag discrepancies in purchase orders, invoices or delivery records. A recipient independently confirms what arrived. Original files stay in controlled storage. Recorded hashes let reviewers check whether a file matches the version referenced in a decision.
+2. **Check the evidence.** The Foundation registers the purchase order and invoice, the receiving role provides a signed confirmation, and an authorized reviewer assesses the materials. The offline AI fixtures demonstrate where PRE and FINAL review findings enter the process. Original files stay in controlled storage. Recorded hashes let reviewers check whether a file matches the referenced version.
 3. **Authorize release.** An authorized human makes the funding decision. The V2 contracts check the evidence commitments, receipt and approvals before releasing the approved invoice amount to the Foundation.
-4. **Record settlement.** The Foundation pays the supplier in a separate step. The proposed workflow records payment evidence and human reconciliation separately from the escrow release. All payment paths demonstrated here use test units or simulated records.
+4. **Record settlement.** The Foundation separately simulates redemption and supplier payment. Payment evidence and a separate human settlement approval are recorded after escrow release.
 
 See [Foundation settlement flow](docs/FOUNDATION_SETTLEMENT_FLOW.md) and the [V2 contract interface](docs/M2_V2_INTERFACE_IMPLEMENTED.md).
 
@@ -40,36 +40,25 @@ See [Foundation settlement flow](docs/FOUNDATION_SETTLEMENT_FLOW.md) and the [V2
 
 | Component | Technology | What you can inspect or run |
 | --- | --- | --- |
-| [Showcase](demos/streamlit/README.md) | Python, Streamlit | Donor and approval views with four fictional snapshots, evidence downloads and tests. |
-| [Role-based portal](docs/PORTAL_README.md) | Next.js, React, TypeScript | Donor, Foundation, Recipient and Admin workspaces with local JSON persistence and fixed review examples. |
-| [API and database](services/api/README.md) | Python, FastAPI, PostgreSQL | Evidence versions, a transaction worker and a ledger read model. The published API-to-Anvil flow reaches recipient receipt confirmation. |
-| [Smart contracts](contracts/src/ProcurementEscrowV2.sol) | Solidity, Foundry, Anvil | MockHKD, project escrow, approval and receipt checks, invoice-limited release, mock settlement and refunds. Tested separately from the showcase. |
-| [AI report interface](docs/ai/V2_A2_INTEGRATION_PROFILE_001.md) | JSON Schema, Python and TypeScript reference tools | Procurement and release report formats, [synthetic examples](docs/ai/examples/v2/README.md) and hash verification. The separate local Qwen diagnostic is outside the published stack. |
+| [Integrated demo](docs/LOCAL_DEMO.md) | Next.js, FastAPI, PostgreSQL, Foundry/Anvil | Project creation, MockHKD conversion and escrow, versioned evidence, role approvals, invoice-limited release, simulated supplier payment and settlement. Donors can check the project ledger by ID. |
+| [Showcase](demos/streamlit/README.md) | Python, Streamlit | Read-only story with four fictional evidence and funding snapshots. |
+| [Legacy portal mode](docs/PORTAL_README.md) | Next.js, local JSON | Standalone role and screen previews using their own demo ledger and fixed review examples. |
+| [Smart contracts](contracts/src/ProcurementEscrowV2.sol) | Solidity, Foundry | MockHKD, project escrow, evidenced approvals, mock settlement and proportional donor refunds. |
+| [AI report interface](docs/ai/V2_A2_INTEGRATION_PROFILE_001.md) | JSON Schema, Python and TypeScript reference tools | PRE/FINAL report formats, synthetic examples and hash verification. The optional Qwen integration produces an unsigned purchase-order diagnostic. |
 
-PoG is a prototype. The public showcase, portal and API have separate entry points. The team tested a limited Qwen purchase-order diagnostic separately. Live AI through final settlement, individual donor allocation proofs and real-money payments are outside the public prototype. [Status and verification boundaries](docs/STATUS.md)
+The integrated demo uses explicitly labeled synthetic AI fixtures and separate test role accounts. MockHKD has no real value. The portal also supports normal project closure and proportional MockHKD refunds. Live final-invoice inference, bank transfers and per-donation allocation proofs remain future work. [Status and verification boundaries](docs/STATUS.md)
 
 ## Run the published components
 
-For the quickest demo, use Python 3.12+ and run these commands from the repository root on macOS or Linux. [Windows activation and demo checks](demos/streamlit/README.md#run-from-the-repository-root)
-
-```sh
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r demos/streamlit/requirements.txt
-python -m streamlit run demos/streamlit/app.py
-```
-
-Open the local URL printed by Streamlit and choose **Approval desk**.
-
-- **Portal** — Node.js 22+, pinned pnpm and a local demo environment. [Portal runbook](docs/PORTAL_README.md)
-- **API and chain** — The API runtime lock targets macOS arm64. Use the A2 setup to run PostgreSQL, Anvil and the relevant worker processes. [API README](services/api/README.md) · [A2 runbook](docs/api/A2_RUNBOOK.md)
+- **Integrated local demo** — Follow the [startup and role walkthrough](docs/LOCAL_DEMO.md) on macOS arm64.
+- **Streamlit showcase** — Follow the [standalone startup](demos/streamlit/README.md#run-from-the-repository-root), or use the [browser-only walkthrough](docs/DEMO_WALKTHROUGH.md).
 - **Contracts and local chain** — Use pinned Foundry and the documented loopback-only Anvil setup. [Local chain runbook](docs/M3_1_RUNBOOK.md)
 
 ## Verify the implementation
 
 - [Showcase tests](demos/streamlit/test_app.py) cover the hold scenario, money conservation and the distinction between escrow release and supplier settlement.
 - [Contract tests](contracts/test/ProcurementEscrowV2.t.sol) and the [verification script](scripts/check-blockchain.sh) exercise release rules and check the published ABI artifacts.
-- [A2 live tests](services/api/live_tests) use PostgreSQL and an isolated Anvil instance. [GitHub Actions](https://github.com/Eason-NotFound/PoG/actions) shows checks for each commit.
+- [Full simulation HTTP test](services/api/live_tests/test_full_simulation_http.py) uses PostgreSQL and isolated Anvil to check funding, approval, release and simulated settlement. [GitHub Actions](https://github.com/Eason-NotFound/PoG/actions) shows checks for each commit.
 - [Offline AI tools](docs/ai/tools/README.md) verify the published report format and hash vectors. The fixtures measure format compatibility. Model performance would require a separate evaluation.
 
 ## Next step

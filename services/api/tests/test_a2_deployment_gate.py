@@ -249,7 +249,17 @@ def test_startup_anchor_invokes_accepted_verify_and_cache_never_skips_fresh_chec
         calls.append((args, kwargs))
         return SimpleNamespace(returncode=0, stdout=json.dumps(report), stderr="")
 
-    monkeypatch.setattr("pog_api.chain.subprocess.run", run)
+    def run_after_lock(args, **kwargs):
+        if not calls:
+            calls.append((args, kwargs))
+            return SimpleNamespace(
+                returncode=1, stdout="",
+                stderr="local-chain: Another local-chain command holds this state directory's lock.",
+            )
+        return run(args, **kwargs)
+
+    monkeypatch.setattr("pog_api.chain.subprocess.run", run_after_lock)
+    monkeypatch.setattr("pog_api.chain.time.sleep", lambda _seconds: None)
     gateway._run_accepted_verifier()
     args, kwargs = calls[0]
     assert args[1:] == [str(gateway.repository_root / "scripts/local-chain.py"), "verify",
@@ -262,7 +272,7 @@ def test_startup_anchor_invokes_accepted_verify_and_cache_never_skips_fresh_chec
     LocalChainGateway._verified_fingerprints.pop(fingerprint, None)
     gateway._startup_gate()
     gateway._startup_gate()
-    assert len(calls) == 2  # Explicit invocation plus one uncached startup.
+    assert len(calls) == 3  # Contention, explicit retry, and one uncached startup.
     LocalChainGateway._verified_fingerprints.pop(fingerprint, None)
 
 

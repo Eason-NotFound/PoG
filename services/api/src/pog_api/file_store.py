@@ -7,6 +7,9 @@ from pathlib import Path
 import re
 import secrets
 from typing import BinaryIO
+from urllib.parse import quote
+
+from starlette.responses import Response
 
 from PIL import Image, UnidentifiedImageError
 from pypdf import PdfReader
@@ -178,6 +181,35 @@ class PrivateFileStore:
         if not candidate.is_file():
             raise APIError(404, "document_not_found", "Document content not found")
         return candidate
+
+    def read_verified(self, version) -> bytes:
+        path = self.resolve(version.storage_key)
+        try:
+            with path.open("rb") as stored_file:
+                contents = stored_file.read(MAX_FILE_BYTES + 1)
+        except OSError as exc:
+            raise APIError(409, "document_integrity_failed", "Stored evidence could not be read") from exc
+        keccak = new_keccak256()
+        keccak.update(contents)
+        if (
+            len(contents) != version.size_bytes
+            or len(contents) > MAX_FILE_BYTES
+            or hashlib.sha256(contents).hexdigest() != version.sha256_hex
+            or keccak.hexdigest() != version.keccak256_hex
+        ):
+            raise APIError(409, "document_integrity_failed", "Stored evidence differs from its recorded version")
+        return contents
+
+    def download(self, version) -> Response:
+        return Response(
+            self.read_verified(version),
+            media_type=version.content_type,
+            headers={
+                "Content-Disposition": "attachment; filename*=UTF-8''" + quote(version.original_filename, safe=""),
+                "Cache-Control": "no-store",
+                "X-Content-Type-Options": "nosniff",
+            },
+        )
 
     def cleanup(self, path: Path | None) -> None:
         if path is not None:
