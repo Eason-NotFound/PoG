@@ -122,7 +122,7 @@ def test_fresh_execution_simulation_normalizes_caller_but_preserves_contract_rej
     gate = gateway()
     ns = SimpleNamespace(id=uuid4())
     proc = SimpleNamespace(id=uuid4(), project_id=uuid4(), namespace_id=ns.id,
-                           business_id="0x" + "00" * 32)
+                           business_id="0x" + "00" * 32, invoice_hash="0x" + "11" * 32)
     project = SimpleNamespace(id=proc.project_id, namespace_id=ns.id)
     session = SimpleNamespace(get=lambda model, key: proc if model is Procurement else project)
     caller = LOWER
@@ -131,6 +131,7 @@ def test_fresh_execution_simulation_normalizes_caller_but_preserves_contract_rej
     before = deepcopy(step.detail)
     monkeypatch.setattr("pog_api.a2.validate_original_sources", lambda *_: None)
     monkeypatch.setattr(full_checks, "require_initial_demo_policy", lambda *_: None)
+    monkeypatch.setattr(full_checks, "require_unique_demo_invoice", lambda *_: None)
     monkeypatch.setattr(full_checks, "validate_settlement_sources", lambda *_, **kw: [])
     observed = []
 
