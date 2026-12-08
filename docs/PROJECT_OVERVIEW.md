@@ -1,9 +1,9 @@
 # PoG project overview
 
-Snapshot: **2026-10-04**. Published source baseline:
-`d74a7a0ef53abe32640f019ce1551bf5c2432826`. This page explains the project target
-and the published implementation boundary. It is not a full-stack acceptance
-report or a replacement for frozen contract/API/AI specifications.
+This is the technical design overview, based on the **2026-10-04** component
+snapshot (`d74a7a0`). The [demo walkthrough](DEMO_WALKTHROUGH.md) shows the
+separately published Streamlit showcase, and [project status](STATUS.md) tracks
+the latest public implementation boundaries and versioned milestones.
 
 ## Purpose and roles
 
@@ -152,6 +152,22 @@ The published frontend has Next.js route handlers and a local JSON store. The
 published API is a separate FastAPI service with PostgreSQL, private file
 storage, a durable transaction worker and canonical event indexer. Its A2
 contract path reaches Recipient `ReceiptConfirmed`.
+
+The Streamlit showcase runs independently on fictional snapshots. Solid
+arrows show connections in the published components. Dashed arrows show
+planned connections.
+
+```mermaid
+flowchart LR
+    SD["Streamlit showcase"] --> ST["Fictional snapshots"]
+    UI["Next.js portal"] --> JSON["Local JSON demo store"]
+    API["FastAPI"] --> DB["PostgreSQL and private evidence storage"]
+    API --> WK["A2 worker and indexer"]
+    WK -->|"Through receipt confirmation"| AN["Anvil V2 contracts"]
+    UI -.->|"Shared API connection"| API
+    API -.->|"Live document review"| AI["Qwen service"]
+    API -.->|"Release and settlement API path"| AN
+```
 
 The target deployment for the team's local prototype is:
 
