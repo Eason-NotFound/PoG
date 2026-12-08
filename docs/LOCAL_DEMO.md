@@ -106,7 +106,7 @@ If an operation is queued, wait for the worker and indexer to finish. If it show
 
 Complete all procurements and resolve any pending funding first.
 
-1. In **Foundation → Projects and budget**, open **Project closing and refunds**, select the project and request closing.
+1. In **Foundation → Projects and budgets**, open **Project closing and refunds**, select the project and request closing.
 2. In **Admin → Audit records**, select the project in the same section. Review the displayed balance and approve the exact close terms.
 3. The **Foundation** refreshes the section and finalizes the project. The approved refund pool becomes claimable.
 4. In **Donor → Explore projects**, select the project and claim the displayed MockHKD refund. Each donor claims only to their own original wallet.
@@ -116,7 +116,7 @@ The example leaves 28 MockHKD after paying the 72 MockHKD invoice out of 100. If
 ## Verify and stop
 
 - Frontend unit tests, typecheck and build use `npx pnpm@11.25.0 test`, `npx pnpm@11.25.0 typecheck` and `npx pnpm@11.25.0 build`.
-- The [full simulation HTTP test](../services/api/live_tests/test_full_simulation_http.py) checks the API, PostgreSQL and isolated Anvil from funding through settlement using synthetic reports. The [API verification workflow](../.github/workflows/api.yml) defines its managed test database and Anvil process. Use separate test state for that suite.
+- The [full simulation HTTP test](../services/api/live_tests/test_full_simulation_http.py) checks the API, PostgreSQL and isolated Anvil from funding through settlement and proportional refunds using synthetic reports. The [API verification workflow](../.github/workflows/api.yml) defines its managed test database and Anvil process. Use separate test state for that suite.
 - Stop the Next.js, API and worker terminals with Ctrl+C. To stop the dependencies for this checkout, use `python3 scripts/local-chain.py stop --port 18546 --state-dir "$PWD/contracts/deployments/local/full-demo"` and `POG_POSTGRES_PORT=55433 services/api/scripts/postgres-local.sh stop`.
 
 The workflow uses simulated HKD and test tokens throughout. The optional [Qwen diagnostic](api/AI_DIAGNOSTIC_INTERFACE.md) is limited to a purchase-order review report and has its own service setup. The integrated portal supports normal MockHKD closure and claims. The accepted V2 does not resolve disputes after a Foundation return has blocked a full supplier settlement.

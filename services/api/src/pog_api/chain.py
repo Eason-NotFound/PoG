@@ -10,6 +10,7 @@ from pathlib import Path
 import subprocess
 import sys
 import threading
+import time
 from typing import Any
 from urllib.parse import urlparse
 
@@ -306,14 +307,27 @@ class LocalChainGateway:
             key: value for key, value in os.environ.items()
             if key in {"PATH", "HOME", "USER", "TMPDIR", "SYSTEMROOT"}
         }
+        command = [
+            sys.executable, str(self.repository_root / "scripts/local-chain.py"),
+            "verify", "--port", str(self._rpc_port),
+            "--state-dir", str(self.manifest_path.parent),
+        ]
+        lock_errors = {
+            "local-chain: Another local-chain command holds this state directory's lock.",
+            "local-chain: Another local-chain command holds this local port's lock.",
+        }
         try:
-            result = subprocess.run(
-                [sys.executable, str(self.repository_root / "scripts/local-chain.py"),
-                 "verify", "--port", str(self._rpc_port),
-                 "--state-dir", str(self.manifest_path.parent)],
-                cwd=self.repository_root, env=environment,
-                capture_output=True, text=True, timeout=45, check=False,
-            )
+            lock_deadline = time.monotonic() + 12
+            while True:
+                result = subprocess.run(
+                    command, cwd=self.repository_root, env=environment,
+                    capture_output=True, text=True, timeout=45, check=False,
+                )
+                if result.returncode == 0 or result.stderr.strip() not in lock_errors:
+                    break
+                if time.monotonic() >= lock_deadline:
+                    break
+                time.sleep(0.25)
         except (OSError, subprocess.TimeoutExpired) as exc:
             raise ChainUnavailable("Accepted local deployment verification is unavailable") from exc
         if result.returncode != 0:
