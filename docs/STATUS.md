@@ -1,52 +1,34 @@
 # Project status and blockchain archive
 
-Public scope reviewed: 2026-12-08 (Hong Kong time)
+## Current local demo
 
-## Current published snapshot
+See [local startup and role walkthrough](LOCAL_DEMO.md), [technical overview](PROJECT_OVERVIEW.md)
+and the [standalone showcase](DEMO_WALKTHROUGH.md).
 
-Runtime baseline reviewed for the public showcase and component map: `c59c2c9`.
-The historical records below document the acceptance scope of each milestone.
-
-| Component | Current published scope | Integration boundary |
+| Component | Local scope | Remaining boundary |
 | --- | --- | --- |
-| M2 V2 contracts | Accepted custody, approvals, Recipient receipt, Foundation release, mock settlement and refunds | Contract capabilities do not establish the full UI/API flow |
-| M3.1 deployment | Accepted local Anvil deployment and instance-bound verification | POSIX launcher; no native Windows or public RPC claim |
-| API A2 | Published `api-v0.2.0-a2`, merge `4c9f1a4`; database migration head `c31003a20004` | HTTP flow stops at `ReceiptConfirmed`; real AI/final release/payment tail/closing/refunds not integrated |
-| M3.2 tools | Isolated local API/chain verifier and related tests published in merge `0014f37` | No full portal, real-model or payment acceptance is implied |
-| Portal | Published Next.js four-workspace demo | Uses local JSON and fixed AI examples; not connected to A2/Anvil |
-| Streamlit showcase | Standalone demo with four fictional evidence and funding snapshots | Scripted review findings, simulated money and no live integrations |
-| AI interface | Frozen R2 format, A2 integration profile, schemas and offline hash tools published in merge `d74a7a0` | Format approval is separate from scoring policy and runtime integration |
-| Qwen runtime | Separate local Qwen3-VL-2B-Instruct candidate, without a loaded LoRA adapter | Single-page PrePurchase PO extraction/diagnostics; runtime source not published here; incomplete/unscored Review with signing disabled; FinalRelease unsupported |
-| Payment / Allocation / Merkle | Contract and demonstration foundations | End-to-end evidence, allocation computation and Donor proofs remain to be integrated |
+| Integrated portal | Original four-role Next.js app, server-side API adapter, project ID lookup and confirmed project ledger | Project totals are visible. Individual donor allocation and Merkle proofs remain future work. |
+| API, PostgreSQL and workers | Immutable evidence versions, scoped operations, chain receipts, simulated HKD journals and payment evidence through settlement | Operates with the verified loopback Anvil instance and fixture role wallets. |
+| M2 V2 contracts | Project custody, required evidence and approvals, invoice-limited Foundation release, mock settlement, closure and proportional refund claims | Integrated local closure and refunds cover reconciled projects. An unresolved post-release obligation can block project reconciliation under V2. |
+| PRE/FINAL offline fixture | Explicit demo action, bound evidence, labeled example reports and synthetic AI commitments | Reports and fixtures are for simulation. Human approvals and recipient receipt remain separate actions. |
+| Optional Qwen diagnostic | External PRE purchase-order extraction and an unsigned diagnostic report when configured | The inference server is a separate service. Live FINAL review, model-backed chain signing and model evaluation are future work. |
+| Standalone demos | Streamlit snapshots and legacy Next.js local JSON mode | Each uses separate fictional state. The integrated local stack uses PostgreSQL and Anvil. |
 
-The previous blanket statements that API implementation and M3.2 are
-unauthorized are historical M3.1 checkpoint instructions, superseded within the
-subsequently authorized/published A2 and M3.2 scopes. They do not prohibit work
-that a later user task explicitly authorizes. These publications do not grant
-blanket authority for later milestones, deployment, merge or real payment.
-
-Component implementation, review, format freeze, integration and runtime
-acceptance must be tracked separately. The showcase illustrates the full business
-journey with fictional snapshots. The published frontend, live model and chain
-still require end-to-end integration. See the [showcase](DEMO_WALKTHROUGH.md),
-[project overview](PROJECT_OVERVIEW.md),
-[API A2 status](api/A2_STATUS.md) and
-[AI/A2 integration profile](ai/V2_A2_INTEGRATION_PROFILE_001.md).
+The [A2 release](api/A2_STATUS.md) documents the earlier HTTP checkpoint ending at
+`ReceiptConfirmed`. The integrated local adapter extends that flow through simulated
+redemption, supplier payment and independently approved mock settlement. Check an
+exact commit's [Actions results](https://github.com/Eason-NotFound/PoG/actions)
+for automated verification and use the local runbook for browser acceptance.
 
 ## Next integration work
 
-- Publish the reviewed AI runtime and nonsecret configuration examples; bind
-  trusted input bytes and immutable canonical reports to API operations.
-- Connect the portal to the shared API and show actual confirmation/error facts.
-- Integrate final AI/release, mock supplier-payment evidence and human settlement;
-  add Donor Allocation and Merkle verification through the agreed interfaces.
-- Verify an exact integrated commit using UI actions, real API/model traffic,
-  database changes and chain receipts. Preserve all mock and incomplete limits.
+- Define independent policy administration and recovery for post-release disputes before exposing genuine funds.
+- Establish a governed asset list, invoice business-identity checks and evidence-backed duplicate review.
+- Validate live document review and its evidence, scoring and signer responsibilities.
+- Add allocation proofs and independently verify exception resolution before any real-value use.
 
-The following sections preserve historical blockchain acceptance evidence and
-versions. Their stop/authorization wording applies to the checkpoint recorded,
-not to the entire project's current scope. Frozen technical artifacts remain
-unchanged; the current summary does not claim new execution of historical tests.
+The following sections preserve the original acceptance evidence, commands and
+version identifiers from the historical milestones.
 
 ## Historical M3.1 acceptance checkpoint
 

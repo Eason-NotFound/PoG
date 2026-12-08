@@ -1,37 +1,35 @@
-# Portal demo and current V2 integration boundary
+# Portal modes and V2 integration boundary
 
-This portal is an independent local demonstration. Its same-origin `/api/*`
-routes and JSON store do not call `services/api`, an AI model, a signer or a
-chain. No wallet signature, token release or supplier transfer is performed.
-The design document preserves an earlier UI draft; it is not a V2 protocol.
+The [integrated portal](LOCAL_DEMO.md) uses a same-origin server-side adapter
+for the separate FastAPI service. FastAPI checks project and action permissions,
+stores original evidence and queues the permitted operations. Workers and the
+indexer use one verified local Anvil deployment. The standalone legacy JSON
+mode and the Streamlit showcase have their own simulated state.
 
-The current contract source and generated ABI are authoritative:
-`contracts/src/PoGRegistryV2.sol`, `contracts/src/ProcurementEscrowV2.sol`,
-`packages/contract-abis/v2`, and `M2_V2_INTERFACE_IMPLEMENTED.md`.
-
-| Current demo | Required before connecting current V2 |
+| Boundary | Integrated portal |
 | --- | --- |
-| Own `/api/*` routes and local JSON | Explicit adapter to the separately versioned API and confirmed chain read model; A1 AI/chain/payment adapters are unavailable |
-| String IDs | Resolve confirmed project/procurement bytes32 IDs and current chain instance; never pass HTTP UUIDs directly |
-| Two-decimal display amounts stored as numbers | Convert using the declared asset decimals; V2 token amounts are six-decimal atomic integers transported as decimal strings, never floating-point chain values |
-| Fixed AI scores 18/12 and demo threshold 80 | Consume a versioned report under an agreed policy; these demo values do not define production scores or contract vetoes |
-| SHA-256 JSON record/file commitments | Keep their algorithm and purpose explicit; compute Registry evidence using Keccak-256 and exact ABI-encoded recorded facts |
-| Purchase/delivery UI review labels | Explicitly map to V2 PrePurchase=0 / FinalRelease=1 after confirming evidence and state requirements |
-| Local approval/accounting updates | Separate human approval, current AI assessment, relayer submission and confirmed V2 events |
+| Identifiers | It displays API UUIDs and chain business IDs separately. Project lookup accepts either and verifies that the current ledger response matches the selected project. |
+| Amounts | V2 token amounts are six-decimal atomic integers. The mock HKD ledger uses cents. Conversions use explicit rates and integer arithmetic. |
+| Evidence | A submitted object references immutable file versions. File fingerprints and ABI-encoded contract commitments have distinct algorithms and purposes. |
+| AI | An explicit demo fixture signs synthetic risk evidence under the test AI identity. An optional live Qwen PRE report is unsigned. |
+| Authorization | Recipient receipt and human reserve, release and settlement approvals are separate actions. |
+| Confirmation | An accepted HTTP request, a submitted transaction and a confirmed chain event are distinct states. The UI waits for confirmed facts to unlock subsequent actions. |
+| Donor visibility | The donor sees a verified project ledger and the activity permitted for their account. Individual-donation allocation and private attachment verification are outside that lookup. |
 
-V2 `BudgetReserved` confirms reservation. `FundsReleasedToFoundation` confirms transfer to
-Foundation. Subsequent redemption and supplier settlement are separate; only
-the relevant settlement facts and human confirmation produce
-`MockPaymentConfirmed`. Registry state `FundsReleased` is not Vendor payment. The older
-`executePayment` / `PaymentExecuted` UI proposal is not the active V2 interface.
+The V2 contract source, generated ABI and [implemented interface](M2_V2_INTERFACE_IMPLEMENTED.md)
+define the contract behavior. `BudgetReserved` confirms reservation.
+`FundsReleasedToFoundation` confirms transfer of the approved invoice amount to
+the Foundation. Mock redemption, supplier payment evidence and human settlement
+approval are separate actions before `MockPaymentConfirmed`.
 
-AI assessments are signed risk evidence, not human procurement/payment approval.
-The Registry does not automatically veto Reserve/Release based on outcome or
-risk score. Production report bytes/hash rules, null-score handling, signer
-responsibility, global signer nonce coordination and actual domain/instance
-inputs require the responsible teams' confirmation. Missing/unscored/model
-failure states must not silently become a signed zero-risk assessment.
+The Registry checks current evidence and the allowed AI signer. It does not
+automatically veto a reserve or release based on an AI outcome or risk score.
+An authorized human vote remains required. The local manifest separates the
+test role wallets. Production independence requires separate governance of the
+configured approval policy.
 
-Portal tests/build validate this local demo. They do not establish actual AI,
-API, EIP-712, chain, exchange, supplier-payment or Donor-proof integration.
-Connecting those modules requires separate bounded tasks and new validation.
+Legacy JSON mode checks tagged attachments and writes demo payments at the
+original procurement amount. Its fixed risk scores, lookup by SHA-256 and
+standalone donor records are specific to that demonstration. The older
+`executePayment` / `PaymentExecuted` UI proposal predates the current V2
+release-to-Foundation model.

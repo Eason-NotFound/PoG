@@ -1,6 +1,6 @@
 # PoG demo walkthrough
 
-This walkthrough opens directly on GitHub. To interact with the prototype, [run the Streamlit showcase locally](../demos/streamlit/README.md#run-from-the-repository-root).
+This walkthrough opens directly on GitHub. For an interactive version of these fictional snapshots, [run the Streamlit showcase](../demos/streamlit/README.md#run-from-the-repository-root). To operate the four roles against a local API and Anvil, [run the integrated prototype](LOCAL_DEMO.md).
 
 ## 1. A delivery record reports 8 of 10 items
 

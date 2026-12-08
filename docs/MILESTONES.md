@@ -1,7 +1,7 @@
 # Blockchain Milestones
 
-Updated: 2026-10-04. Published source baseline:
-`d74a7a0ef53abe32640f019ce1551bf5c2432826`.
+Historical checkpoints remain below. For the current local integrated path,
+see [project status](STATUS.md) and the [local runbook](LOCAL_DEMO.md).
 
 This file distinguishes blockchain milestones from current cross-module work.
 The AI project's data/model milestones are a separate sequence; their M2/M3
@@ -17,8 +17,8 @@ explicit user task and review gates; this document grants no new scope.
 | API A2 | Published at `api-v0.2.0-a2` / merge `4c9f1a4` | Existing HTTP flow stops at `ReceiptConfirmed` |
 | M3.2 tools | Published local API/chain verification code / merge `0014f37` | Broader frontend/model/payment integration is a separate scope |
 | AI interface | Frozen R2 format and A2 mapping / merge `d74a7a0` | Runtime source, trusted report storage, scoring policy and signing integration |
-| Portal / service loop | Portal demo published; scoped local model work is separate | Shared API adapter, final release/settlement and Allocation/Merkle integration |
-| Full prototype / booth | End-to-end acceptance not established | Actual UI/API/database/model/chain trace, failure/retry/role checks |
+| Portal / service loop | Integrated local portal with synthetic PRE/FINAL, invoice-limited release and simulated supplier settlement | Live final-stage AI, disputed closure and Allocation/Merkle integration |
+| Full prototype / booth | Local funding-through-settlement workflow | Keep exact commit evidence for each browser, retry and role rehearsal |
 
 Historical instructions below record what each milestone authorized at the
 time. Later A2/M3.2 publications supersede the old blanket onboarding-only stop
@@ -127,24 +127,18 @@ to the local synthetic workflow ending at Recipient `ReceiptConfirmed`.
 The published tools do not establish real Qwen, final release/payment or portal
 integration. Use [A2 status](api/A2_STATUS.md) for the API capability boundary.
 
-### M3.3 — AI/human/payment service loop (scoped work; integration pending)
+### M3.3 — AI/human/payment service loop
 
-Integrate actual off-chain risk reports, Recipient signature, final human
-decisions, Foundation release and separate simulated supplier-payment attestation
-with the AI/API/payment teams. The frozen AI interface is published; a limited
-local stage-0 Qwen diagnostic path is separate and not yet published on main.
-Actual trusted reports, scoring/signing gates and the final API payment tail
-remain to be connected. Do not claim M3.1 or the offline AI tools run these
-services; further implementation follows the specific current user task.
+The [integrated local demo](LOCAL_DEMO.md) covers synthetic PRE and FINAL risk
+evidence, independent receipt and human approvals, Foundation release and
+separate simulated supplier settlement. The optional live PRE diagnostic is an
+unsigned report. Live final review and model-backed signing remain future work.
 
-### M3.4 — full prototype / multi-client acceptance (not yet established)
+### M3.4 — multi-client acceptance
 
-Foundation/Recipient/Donor interfaces share one API/chain; normal/failure/refund
-paths, cold start and supervised reset are rehearsed with the other teams.
-Published preparation documents are plans, not a record of that acceptance.
-Require an exact integrated version and actual frontend input, API operations,
-database changes, model execution, receipts/events and final Donor output.
-Any mock or unsupported step must remain explicit.
+The local runbook describes the exact shared portal/API/chain path. Record
+browser verification, confirmed receipts and exception/retry outcomes for the
+version being demonstrated. The normal local path includes closure and donor refunds in MockHKD. Dispute recovery and real payments remain outside this path.
 
 ## M4 — Base Sepolia demo readiness
 

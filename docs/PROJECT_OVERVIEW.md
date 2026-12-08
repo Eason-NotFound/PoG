@@ -1,9 +1,8 @@
 # PoG project overview
 
-This is the technical design overview, based on the **2026-10-04** component
-snapshot (`d74a7a0`). The [demo walkthrough](DEMO_WALKTHROUGH.md) shows the
-separately published Streamlit showcase, and [project status](STATUS.md) tracks
-the latest public implementation boundaries and versioned milestones.
+This overview covers the [integrated local demo](LOCAL_DEMO.md), the [standalone
+showcase](DEMO_WALKTHROUGH.md) and the product's remaining design scope. See
+[project status](STATUS.md) for published versions and acceptance records.
 
 ## Purpose and roles
 
@@ -54,8 +53,8 @@ and coding agents are collaboration roles, not product runtime components.
    After reconciliation and the required human close approval, eligible residual
    MockHKD is refundable to the original Donor wallets.
 
-Steps above describe the product target. They do not claim that the current
-portal, API, AI and chain run that sequence together.
+The [integrated demo](LOCAL_DEMO.md) runs the happy path through mock settlement
+using explicitly triggered synthetic AI fixtures. It also supports normal project closure and proportional donor refunds after reconciliation. Individual donation allocation proofs remain future work.
 
 ### Release, payment and refund are different facts
 
@@ -148,71 +147,52 @@ off-chain; only the approved commitments/hashes are recorded on-chain.
 
 ## Module architecture and machine boundary
 
-The published frontend has Next.js route handlers and a local JSON store. The
-published API is a separate FastAPI service with PostgreSQL, private file
-storage, a durable transaction worker and canonical event indexer. Its A2
-contract path reaches Recipient `ReceiptConfirmed`.
-
-The Streamlit showcase runs independently on fictional snapshots. Solid
-arrows show connections in the published components. Dashed arrows show
-planned connections.
-
 ```mermaid
 flowchart LR
-    SD["Streamlit showcase"] --> ST["Fictional snapshots"]
-    UI["Next.js portal"] --> JSON["Local JSON demo store"]
-    API["FastAPI"] --> DB["PostgreSQL and private evidence storage"]
-    API --> WK["A2 worker and indexer"]
-    WK -->|"Through receipt confirmation"| AN["Anvil V2 contracts"]
-    UI -.->|"Shared API connection"| API
-    API -.->|"Live document review"| AI["Qwen service"]
-    API -.->|"Release and settlement API path"| AN
+    S["Streamlit showcase"] --> SS["Fictional snapshots"]
+    LJ["Legacy portal mode"] --> JSON["Local JSON demo store"]
+    U["Donor, Foundation, Recipient and Admin"] --> UI["Integrated Next.js"]
+    UI --> BFF["Same-origin server-side adapter"]
+    BFF --> API["Loopback FastAPI"]
+    API --> DB["PostgreSQL and private evidence files"]
+    API --> WK["Chain worker and indexer"]
+    WK --> AN["Local Anvil V2 contracts"]
+    API --> PW["Simulated payment worker"]
+    PW --> DB
+    API --> FIX["Opt-in PRE and FINAL fixtures"]
+    API -.->|"Optional unsigned PRE diagnostic"| Q["Separately configured Qwen service"]
 ```
 
-The target deployment for the team's local prototype is:
+| Source | What it establishes |
+| --- | --- |
+| PostgreSQL and private evidence storage | Authorized business records, versioned evidence bytes and hashes, queued actions, simulated HKD journals and supplier evidence. |
+| Anvil | Confirmed escrow deposits, reservations, invoice-limited releases and mock settlement events for the verified local deployment. |
+| AI fixture or optional Qwen diagnostic | Labeled review material. The fixture records synthetic AI provenance. The optional Qwen report is unsigned and can be presented to a reviewer. |
+| Recipient and human approver | Separate authorization of receipt, reserve, release and settlement under the configured test role policy. |
 
-| Machine/component | Responsibility | Current published boundary |
-| --- | --- | --- |
-| Browser / Next.js portal | Role-aware input, uploads, approvals and confirmed results | Local JSON demo; shared API adapter/BFF is not connected on main |
-| Mac / POSIX API host | Authentication, trusted snapshots, immutable report/byte storage, operations and retry coordination | A1/A2 implemented; real R2 report transport/storage and final payment tail pending |
-| Mac / POSIX PostgreSQL and Anvil | Persistent business state; local V2 contracts/receipts | Existing API/chain components and isolated checks; not whole-product acceptance |
-| Windows Qwen host | Authorized document bytes, local inference, structured extraction and report generation | Separate limited diagnostic runtime; source/startup package not in main |
-| Independent signing component | Recompute gates/digests and control AI signing key | Interface responsibility; not supplied by offline tools or the model |
-| Allocation/proof pipeline | Confirmed-spend allocation, evidence commitments and Donor proofs | End-to-end integration pending |
+The API returns operation state and the indexer checks canonical chain facts.
+A successfully queued operation still needs a matching confirmed chain event
+where the action crosses the contract boundary. Project UUIDs identify API
+records. On-chain project IDs identify registry entries. Donor lookup shows
+those project totals and does not establish item-level allocation.
 
-Only authorized server-to-server traffic should reach Qwen. Private service
-tokens stay in operator-owned files/configuration, never browser responses or
-Git. Anvil remains loopback-only; clients do not receive its unlocked RPC.
-The public protocol defines bytes/hashes and caller authorization; private
-machine addresses and credentials are deployment inputs.
+The fixed local Anvil manifest uses separate wallets for Foundation, Recipient,
+approver and AI fixture. The bare V2 contract checks its configured policy.
+Independence of real organizations requires independent policy administration.
+A file hash commits to exact bytes, and a signature records a claimed fact
+from the configured signer. Physical delivery and invoice authenticity remain
+evidence and review questions.
 
-The AI model does not hold AI/Human/Recipient private keys. The API relayer
-submits permitted signatures and separately coordinates its EVM transaction
-nonce. The frozen shared AI signer nonce policy covers both stages; adding
-stage 1 cannot create a second independent AI nonce lane. Existing A2 synthetic
-signing is not real-report signing integration.
+## What remains for real-world use
 
-## Published milestones and remaining work
-
-| Area | Published basis | Remaining integration |
-| --- | --- | --- |
-| Contract custody/approvals/settlement/refunds | Accepted M2 V2 | Full API/UI orchestration and payment evidence |
-| Local deployment | Accepted M3.1 | Operator-specific manifest and current-instance checks |
-| API/chain tools and A2 | M3.2 code and accepted `api-v0.2.0-a2` | Real reports, final release/settlement/closing/refunds and frontend adapter |
-| AI protocol | Frozen R2 format and A2 mapping | Reviewed runtime, trusted report persistence, scoring policy, signing gates and live negatives |
-| Frontend | Published portal demo | Shared state and real confirmation/error display |
-| Donor verification | Demo records/historical hooks | Allocation/proof generation, commitment and actual verification |
-
-Next, publish only the reviewed AI source/configuration examples, integrate
-actual API-owned evidence and canonical reports, connect the frontend adapter,
-and wire final release/mock settlement and allocation/proofs. Then validate one
-exact integrated version with actual UI input, API traffic, database changes,
-model result provenance, signatures, receipt/events and final Donor output.
-Failures, retries and role isolation need their own evidence.
-
-Separate statuses are required for implementation, component review, public
-scope review, interface freeze, integration, runtime checks and independent
-acceptance. A merged protocol or passing CI is not complete prototype acceptance.
+- Keep synthetic report signing confined to the test environment. Live model
+  scoring, final-stage assessment and signing require separate validation.
+- Establish verified payees, secure independent role provisioning, dispute
+  resolution, recovery of blocked closures, and evidence-backed invoice
+  deduplication before handling real funds.
+- Build an item-level donor allocation proof pipeline. Settlement here records a simulated payment.
+- Preserve the accepted M1/M2 tags and frozen interfaces when introducing
+  a new contract policy. See [project status](STATUS.md).
 
 ## Runbooks and authoritative references
 
@@ -227,7 +207,5 @@ acceptance. A merged protocol or passing CI is not complete prototype acceptance
 
 API and chain launchers use the documented macOS/POSIX runtime; the chain
 launcher imports `fcntl`, so native Windows support must not be assumed.
-There is no combined public launcher or public Qwen service launcher in this
-source version. Do not reinterpret historical gate wording as current status
-or change frozen schemas, manifests, ABI/signing fields or accepted tags as part
-of this overview.
+The [integrated local runbook](LOCAL_DEMO.md) starts the portal, API, workers and
+dependencies. The optional model runs as a separately configured service.
