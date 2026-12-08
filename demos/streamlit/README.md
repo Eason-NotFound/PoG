@@ -1,8 +1,10 @@
 # PoG Streamlit showcase
 
 An independent English presentation UI for **PoG: See How Your Donation Is Used**.
-It reuses the portal's name and green palette, not its API, account data or runtime.
-All data is fictional. No secrets or other PoG services are required.
+It runs independently of the PoG portal and uses only fictional data.
+No secrets or other PoG services are required.
+
+[View the no-login walkthrough and screenshots](../../docs/DEMO_WALKTHROUGH.md).
 
 ## Run from the repository root
 
@@ -30,7 +32,7 @@ create an app with:
 | Field | Value |
 | --- | --- |
 | Repository | `Eason-NotFound/PoG` |
-| Branch | `codex/pog-streamlit-showcase` (until separately approved and merged) |
+| Branch | `main` for a new showcase deployment |
 | Main file path | `demos/streamlit/app.py` |
 | Python | 3.14, or an available compatible 3.12+ version |
 | Secrets | None |
@@ -57,8 +59,8 @@ The showcase deliberately keeps a light green/white presentation palette.
 Scoped native-widget CSS also keeps labels, the scenario selector and popup,
 evidence expanders, fingerprints and download buttons readable when a visitor
 has a saved built-in dark theme. This does not add a separate dark design.
-An existing Cloud app following this branch picks up the source update; it
-does not need a new app or deployment URL.
+A Cloud app updates from its configured branch. For a public showcase, verify
+that a signed-out visitor can open the URL before sharing it.
 
 ## What the four snapshots illustrate
 

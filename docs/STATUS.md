@@ -1,11 +1,11 @@
 # Project status and blockchain archive
 
-Last updated: 2026-10-04 (Asia/Shanghai)
+Public scope reviewed: 2026-12-08 (Hong Kong time)
 
 ## Current published snapshot
 
-Source baseline: `d74a7a0ef53abe32640f019ce1551bf5c2432826`. This is a
-documentation update, not a new test run or end-to-end acceptance report.
+Runtime baseline reviewed for the public showcase and component map: `c59c2c9`.
+The historical records below document the acceptance scope of each milestone.
 
 | Component | Current published scope | Integration boundary |
 | --- | --- | --- |
@@ -14,6 +14,7 @@ documentation update, not a new test run or end-to-end acceptance report.
 | API A2 | Published `api-v0.2.0-a2`, merge `4c9f1a4`; database migration head `c31003a20004` | HTTP flow stops at `ReceiptConfirmed`; real AI/final release/payment tail/closing/refunds not integrated |
 | M3.2 tools | Isolated local API/chain verifier and related tests published in merge `0014f37` | No full portal, real-model or payment acceptance is implied |
 | Portal | Published Next.js four-workspace demo | Uses local JSON and fixed AI examples; not connected to A2/Anvil |
+| Streamlit showcase | Standalone demo with four fictional evidence and funding snapshots | Scripted review findings, simulated money and no live integrations |
 | AI interface | Frozen R2 format, A2 integration profile, schemas and offline hash tools published in merge `d74a7a0` | Format approval is separate from scoring policy and runtime integration |
 | Qwen runtime | Separate local Qwen3-VL-2B-Instruct candidate, without a loaded LoRA adapter | Single-page PrePurchase PO extraction/diagnostics; runtime source not published here; incomplete/unscored Review with signing disabled; FinalRelease unsupported |
 | Payment / Allocation / Merkle | Contract and demonstration foundations | End-to-end evidence, allocation computation and Donor proofs remain to be integrated |
@@ -25,8 +26,10 @@ that a later user task explicitly authorizes. These publications do not grant
 blanket authority for later milestones, deployment, merge or real payment.
 
 Component implementation, review, format freeze, integration and runtime
-acceptance must be tracked separately. The current source is not a connected
-frontend-to-AI-to-chain prototype. See [project overview](PROJECT_OVERVIEW.md),
+acceptance must be tracked separately. The showcase illustrates the full business
+journey with fictional snapshots. The published frontend, live model and chain
+still require end-to-end integration. See the [showcase](DEMO_WALKTHROUGH.md),
+[project overview](PROJECT_OVERVIEW.md),
 [API A2 status](api/A2_STATUS.md) and
 [AI/A2 integration profile](ai/V2_A2_INTEGRATION_PROFILE_001.md).
 
